@@ -1,3 +1,5 @@
+import { sendPhoto } from './api.js';
+
 const MAX_HASHTAGS=5;
 const MAX_HASHTAG_LENGTH=20;
 const MAX_COMMENT_LENGTH=140;
@@ -20,6 +22,7 @@ const EFFECTS = {
 
 
 const uploadForm=document.querySelector('.img-upload__form');
+const submitButton=uploadForm.querySelector('[type="submit"]');
 const uploadOverlay=uploadForm.querySelector('.img-upload__overlay');
 const uploadInput=uploadForm.querySelector('.img-upload__input');
 const uploadCancel=uploadForm.querySelector('.img-upload__cancel');
@@ -143,13 +146,63 @@ const onEffectsListChange=(evt)=>{
   });
 };
 
-const onUploadFormSubmit=(evt)=>{
-  if (!pristine.validate()){
-    evt.preventDefault();
+const showUploadMessage = (templateId, buttonSelector)=>{
+  const template = document.querySelector(templateId);
+  const message=template.content.firstElementChild.cloneNode(true);
+  const button=message.querySelector(buttonSelector);
+
+  const closeMessage=()=>{
+    document.removeEventListener('keydown',onMessageKeydown);
+    message.removeEventListener('click', onMessageClick);
+    button.removeEventListener('click', closeMessage);
+    message.remove();
+  };
+
+  function onMessageKeydown(evt){
+    if (evt.key === 'Escape'){
+      evt.preventDefault();
+      closeMessage();
+    }
   }
+
+  function onMessageClick(evt){
+    if (evt.target === message){
+      closeMessage();
+    }
+  }
+
+  button.addEventListener('click', closeMessage);
+  message.addEventListener('click', onMessageClick);
+  document.addEventListener('keydown', onMessageKeydown);
+
+  document.body.append(message);
+  button.focus();
 };
 
-const closeUploadForm=()=>{
+const onUploadFormSubmit=(evt)=>{
+  evt.preventDefault();
+
+  if (submitButton.disabled || !pristine.validate()){
+    return;
+  }
+
+  const formData = new FormData(uploadForm);
+  submitButton.disabled=true;
+
+  sendPhoto(formData)
+    .then(()=>{
+      closeUploadForm();
+      showUploadMessage('#success', '.success__button');
+    })
+    .catch(()=>{
+      showUploadMessage('#error','.error__button');
+    })
+    .then(()=>{
+      submitButton.disabled=false;
+    });
+};
+
+function closeUploadForm(){
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
 
@@ -166,12 +219,14 @@ const closeUploadForm=()=>{
   resetEffect();
   setImageScale(MAX_SCALE);
   pristine.reset();
-};
+}
 
 
 function onUploadDocumentKeydown(evt){
   const isTextField = evt.target === hashtagInput || evt.target === commentInput;
-
+  if (submitButton.disabled || document.querySelector('.error')){
+    return;
+  }
   if (evt.key === 'Escape' && ! isTextField){
     evt.preventDefault();
     closeUploadForm();
@@ -180,6 +235,9 @@ function onUploadDocumentKeydown(evt){
 
 function onUploadCancelClick(evt){
   evt.preventDefault();
+  if (submitButton.disabled){
+    return;
+  }
   closeUploadForm();
 }
 
