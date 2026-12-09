@@ -1199,7 +1199,9 @@ main {
 
   background-color: rgba(0, 0, 0, 0.8);
 }
-
+.error{
+  z-index: 3;
+}
 .error__inner,
 .success__inner {
   position: relative;
@@ -1394,4 +1396,17 @@ main {
 
 .hidden {
   display: none;
+}
+
+.data-error{
+  position: fixed;
+  z-index: 10;
+  top: 16px;
+  right: 16px;
+  left: 16px;
+  margin: 0;
+  padding: 12px 16px;
+  background-color: #9b2226;
+  color: #fff;
+  text-align: center;
 }
