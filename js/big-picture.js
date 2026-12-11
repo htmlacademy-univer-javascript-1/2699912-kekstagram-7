@@ -1,23 +1,25 @@
-const COMMENTS_STEP=5;
+const COMMENTS_STEP = 5;
 
-const bigPicture=document.querySelector('.big-picture');
-const bigPictureImg=bigPicture.querySelector('.big-picture__img img');
-const likesCount= bigPicture.querySelector('.likes-count');
-const commentsCount= bigPicture.querySelector('.comments-count');
-const socialComments=bigPicture.querySelector('.social__comments');
-const socialCaption=bigPicture.querySelector('.social__caption');
-const socialCommentCount=bigPicture.querySelector('.social__comment-count');
-const commentsLoader=bigPicture.querySelector('.comments-loader');
-const bigPictureCancel=bigPicture.querySelector('.big-picture__cancel');
-const commentTemplate=socialComments.querySelector('.social__comment');
+const bigPicture = document.querySelector('.big-picture');
+const bigPictureImg = bigPicture.querySelector('.big-picture__img img');
+const likesCount = bigPicture.querySelector('.likes-count');
+const commentsCount = bigPicture.querySelector('.comments-count');
+const socialComments = bigPicture.querySelector('.social__comments');
+const socialCaption = bigPicture.querySelector('.social__caption');
+const socialCommentCount = bigPicture.querySelector('.social__comment-count');
+const commentsLoader = bigPicture.querySelector('.comments-loader');
+const bigPictureCancel = bigPicture.querySelector('.big-picture__cancel');
+const commentTemplate = socialComments.querySelector('.social__comment');
 
 let currentComments=[];
 let shownCommentsCount=0;
 
 const createCommentElement=(comment)=>{
   const commentElement=commentTemplate.cloneNode(true);
-  commentElement.querySelector('.social__picture').src = comment.avatar;
-  commentElement.querySelector('.social__picture').alt=comment.name;
+  const avatar = commentElement.querySelector('.social__picture');
+
+  avatar.src = comment.avatar;
+  avatar.alt = comment.name;
   commentElement.querySelector('.social__text').textContent=comment.message;
 
   return commentElement;
@@ -39,28 +41,31 @@ const renderNextComments=()=>{
   }
 };
 
-const closeBigPicture=()=>{
-  bigPicture.classList.add('hidden');
-  document.body.classList.remove('modal-open');
-  document.removeEventListener('keydown', onDocumentKeydown);
-  bigPictureCancel.removeEventListener('click', onCloseButtonClick);
-  commentsLoader.removeEventListener('click', onCommentsLoaderClick);
+const bigPictureHandlers = {
+  close() {
+    bigPicture.classList.add('hidden');
+    document.body.classList.remove('modal-open');
+
+    document.removeEventListener('keydown', bigPictureHandlers.onDocumentKeydown);
+    bigPictureCancel.removeEventListener('click', bigPictureHandlers.onCloseButtonClick);
+    commentsLoader.removeEventListener('click', bigPictureHandlers.onCommentsLoaderClick);
+  },
+
+  onDocumentKeydown(evt) {
+    if (evt.key === 'Escape') {
+      evt.preventDefault();
+      bigPictureHandlers.close();
+    }
+  },
+
+  onCloseButtonClick() {
+    bigPictureHandlers.close();
+  },
+
+  onCommentsLoaderClick() {
+    renderNextComments();
+  },
 };
-
-function onDocumentKeydown(evt){
-  if(evt.key === 'Escape'){
-    evt.preventDefault();
-    closeBigPicture();
-  }
-}
-
-function onCloseButtonClick() {
-  closeBigPicture();
-}
-
-function onCommentsLoaderClick() {
-  renderNextComments();
-}
 
 const renderBigPicture=(photo)=>{
   bigPictureImg.src=photo.url;
@@ -69,14 +74,14 @@ const renderBigPicture=(photo)=>{
   socialCaption.textContent=photo.description;
   currentComments=photo.comments;
   shownCommentsCount=0;
-  socialComments.innerHTML='';
+  socialComments.textContent='';
   renderNextComments();
 };
 
-const addBigPictureListeners=()=>{
-  document.addEventListener('keydown', onDocumentKeydown);
-  bigPictureCancel.addEventListener('click', onCloseButtonClick);
-  commentsLoader.addEventListener('click', onCommentsLoaderClick);
+const addBigPictureListeners = () => {
+  document.addEventListener('keydown', bigPictureHandlers.onDocumentKeydown);
+  bigPictureCancel.addEventListener('click', bigPictureHandlers.onCloseButtonClick);
+  commentsLoader.addEventListener('click', bigPictureHandlers.onCommentsLoaderClick);
 };
 
 const openBigPicture=(photo)=>{
@@ -85,5 +90,5 @@ const openBigPicture=(photo)=>{
   document.body.classList.add('modal-open');
   addBigPictureListeners();
 };
-export {openBigPicture};
+export { openBigPicture };
 

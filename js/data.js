@@ -1,6 +1,16 @@
-import { getRandomInteger,getRandomArrayElement } from './util.js';
+import { getRandomInteger, getRandomArrayElement } from './util.js';
 
-const DESCRIPTIONS=[
+const PHOTOS_COUNT = 25;
+const MIN_MESSAGES_COUNT = 1;
+const MAX_MESSAGES_COUNT = 2;
+const MIN_AVATAR_NUMBER = 1;
+const MAX_AVATAR_NUMBER = 6;
+const MIN_COMMENTS_COUNT = 0;
+const MAX_COMMENTS_COUNT = 30;
+const MIN_LIKES_COUNT = 15;
+const MAX_LIKES_COUNT = 200;
+
+const DESCRIPTIONS = [
   'Закат на море',
   'Утренний завтрак',
   'Вкусное кофе',
@@ -21,7 +31,7 @@ const MESSAGES = [
   'Лица у людей на фотке перекошены, как будто их избивают. Как можно было поймать такой неудачный момент?!'
 ];
 
-const NAMES =[
+const NAMES = [
   'Ваня',
   'Вася',
   'Витя',
@@ -34,42 +44,48 @@ const NAMES =[
   'Евгения'
 ];
 
-let commentIdCount=0;
+let nextCommentId=0;
 
-const createMessage=()=>{
-  const count= getRandomInteger(1,2);
-  const messages=[];
-  for(let k =0;k<count;k++){
+const createMessage = () => {
+  const count = getRandomInteger(MIN_MESSAGES_COUNT, MAX_MESSAGES_COUNT);
+  const messages = [];
+  for(let k =0 ; k < count; k++){
     messages.push(getRandomArrayElement(MESSAGES));
-  }return messages.join(' ');
+  }
+  return messages.join(' ');
 };
 
-const createComment=()=>({
-  id: commentIdCount++,
-  avatar: `img/avatar-${getRandomInteger(1,6)}.svg`,
-  message: createMessage(),
-  name: getRandomArrayElement(NAMES)
-});
+const createComment = () => {
+  const id = nextCommentId;
+  nextCommentId+=1;
 
-const generateComments=()=>{
-  const commentsCount=getRandomInteger(0,30);
-  const comments=[];
-  for(let i =0;i<commentsCount;i++){
+  return{
+    id,
+    avatar: `img/avatar-${getRandomInteger(MIN_AVATAR_NUMBER, MAX_AVATAR_NUMBER)}.svg`,
+    message: createMessage(),
+    name: getRandomArrayElement(NAMES)
+  };
+};
+
+const generateComments = () => {
+  const commentsCount = getRandomInteger(MIN_COMMENTS_COUNT, MAX_COMMENTS_COUNT);
+  const comments = [];
+  for(let i = 0; i < commentsCount; i++){
     comments.push(createComment());
   }return comments;
 };
 
-const createPhoto=(index)=>({
-  id:index+1,
-  url:`photos/${index+1}.jpg`,
-  description:getRandomArrayElement(DESCRIPTIONS),
-  likes:getRandomInteger(15,200),
-  comments:generateComments()
+const createPhoto = (id) => ({
+  id,
+  url: `photos/${id}.jpg`,
+  description: getRandomArrayElement(DESCRIPTIONS),
+  likes: getRandomInteger(MIN_LIKES_COUNT, MAX_LIKES_COUNT),
+  comments: generateComments()
 });
 
 const photos= [];
 
-for(let j = 0; j<25;j++){
+for(let j = 1; j <= PHOTOS_COUNT; j++){
   photos.push(createPhoto(j));
 }
-export{photos};
+export{ photos };

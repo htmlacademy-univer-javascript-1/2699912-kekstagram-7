@@ -1,12 +1,14 @@
 import { renderThumbnails } from './pictures.js';
 import { initUploadForm } from './upload-form.js';
 import { getPhotos } from './api.js';
+import { initFilters } from './filters.js';
 
 initUploadForm();
 
 getPhotos()
   .then((photos)=>{
     renderThumbnails(photos);
+    initFilters(photos);
   })
   .catch(()=>{
     const errorMessage = document.createElement('p');
