@@ -33,6 +33,9 @@ const scaleValue = uploadForm.querySelector('.scale__control--value');
 const scaleSmaller = uploadForm.querySelector('.scale__control--smaller');
 const scaleBigger = uploadForm.querySelector('.scale__control--bigger');
 const effectsList = uploadForm.querySelector('.effects__list');
+const effectPreviews=effectsList.querySelectorAll('.effects__preview');
+const defaultPreviewSource=previewImage.src;
+let previewUrl=null;
 const effectLevel = uploadForm.querySelector('.img-upload__effect-level');
 const effectLevelValue = uploadForm.querySelector('.effect-level__value');
 const effectSlider = uploadForm.querySelector('.effect-level__slider');
@@ -93,8 +96,11 @@ const hasUniqueHashtags=(value)=>{
 const hasValidCommentLength=(value)=>value.length<=MAX_COMMENT_LENGTH;
 
 const setImageScale = (scale) => {
-  scaleValue.value = `${scale}%`;
-  previewImage.style.transform=`scale(${scale/FULL_SCALE_PERCENT})`;
+  const scalePercent = `${scale}%`;
+
+  scaleValue.value = scalePercent;
+  scaleValue.setAttribute('value', scalePercent);
+  previewImage.style.transform = `scale(${scale/FULL_SCALE_PERCENT})`;
 };
 
 const onScaleSmallerClick = () => {
@@ -186,6 +192,32 @@ const showUploadMessage = (templateId, buttonSelector) => {
   button.focus();
 };
 
+const resetImagePreview = () => {
+  if (previewUrl === null){
+    return;
+  }
+
+  previewImage.src = defaultPreviewSource;
+
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.removeProperty('background-image');
+  });
+
+  URL.revokeObjectURL(previewUrl);
+  previewUrl=null;
+};
+
+const showImagePreview = (file) => {
+  resetImagePreview();
+
+  previewUrl = URL.createObjectURL(file);
+  previewImage.src = previewUrl;
+
+  effectPreviews.forEach((effectPreview) => {
+    effectPreview.style.backgroundImage = `url("${previewUrl}")`;
+  });
+};
+
 const uploadFormHandlers = {
   onSubmit(evt) {
     evt.preventDefault();
@@ -224,6 +256,7 @@ const uploadFormHandlers = {
     effectSlider.noUiSlider.off('update');
 
     uploadForm.reset();
+    resetImagePreview();
     resetEffect();
     setImageScale(MAX_SCALE);
     pristine.reset();
@@ -313,7 +346,10 @@ const openUploadForm = () => {
 };
 
 const onUploadInputChange = () => {
-  if (uploadInput.files.length>0){
+  const file = uploadInput.files[0];
+
+  if (file){
+    showImagePreview(file);
     openUploadForm();
   }
 };
